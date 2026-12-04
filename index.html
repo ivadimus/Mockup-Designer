@@ -177,6 +177,9 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .aiin input{flex:1;min-width:0;height:44px;border-radius:22px;padding:0 16px}
 .aiin #aiMic{background:var(--panel2);color:var(--ink)}
 .aiin #aiMic.on{background:var(--red);color:#fff}
+.aiin #aiMic.on{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px #ff6b6b33}}
+.aiin .lang{background:var(--panel2);color:var(--mute);font-size:12px;font-weight:700;width:36px}
 .aihint{margin:auto 0 0;color:var(--mute);font-size:13px;line-height:1.6;text-align:center;padding:12px 8px}
 .aihint b{color:var(--ink)}
 .sh-b>.chat{margin-top:auto}
@@ -826,16 +829,36 @@ const CHIPS_L_SEL=['right 20','bigger 20%','color sky','center','to bottom edge'
 const CHIPS_L=['add button at bottom','add 4 circles','add heading "Shop" at top','add card','background dark','new screen "Shop"','select next','help'];
 const CHIPS_C=['Build a game lobby screen','Make a shop screen with 3 packs','Align everything to an 8 px grid','Critique the UX of this screen','Add a settings screen and link it'];
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+/* ---------- voice input ---------- */
+const VOICE={d:null,on:false,base:'',r:null,lang:(()=>{try{const v=localStorage.getItem('mb.vlang');if(v)return v}catch(_){}return (navigator.languages||[navigator.language||'']).some(l=>/^ru/i.test(l))?'ru-RU':'en-US'})()};
+use('dictation').then(d=>{if(!d)return;VOICE.d=d;
+ d.onPartial(({text})=>vSet(VOICE.base+text));d.onFinal(({text})=>{VOICE.base+=text+' ';vSet(VOICE.base)});
+ d.onState(({state,reason})=>{VOICE.on=state!=='idle';micUI();if(state==='idle'&&reason&&!['stopped','viewer_stopped','hidden'].includes(reason))voiceErr(reason)});
+ if(SH.cur==='ai')fillAI()});
+function voiceAvail(){return !!(VOICE.d||SR)}
+function vSet(t){const i=$('#aiT');if(i)i.value=t.replace(/^\s+/,'')}
+function micUI(){const m=$('#aiMic'),i=$('#aiT');if(m){m.classList.toggle('on',VOICE.on);m.setAttribute('aria-label',VOICE.on?'Stop listening':'Voice input')}if(i)i.placeholder=VOICE.on?'Listening…':(AI.mode==='local'?'Type or speak a command':'Ask Claude')}
+function voiceErr(code){VOICE.on=false;micUI();
+ const blocked=['not-allowed','service-not-allowed','not_granted','audio-capture'].includes(code);
+ pushMsg('a',code==='no-speech'?'I didn\'t hear anything. Tap the mic and speak.':blocked?'The microphone is blocked here. Allow it in the browser settings, or use the mic key on your keyboard.':'Voice input isn\'t available here. Use the mic key on your keyboard instead.')}
+function micTap(){if(VOICE.on){if(VOICE.d)VOICE.d.stop().catch(()=>{});else VOICE.r?.stop();return}
+ const i=$('#aiT');VOICE.base=i&&i.value.trim()?i.value.trim()+' ':'';
+ if(VOICE.d){VOICE.on=true;micUI();VOICE.d.start({language:VOICE.lang}).catch(e=>voiceErr(e&&e.code));return}
+ try{const r=new SR();r.lang=VOICE.lang;r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+  r.onresult=ev=>{let t='';for(const res of ev.results)t+=res[0].transcript;vSet(VOICE.base+t)};
+  r.onerror=ev=>{if(ev.error!=='aborted')voiceErr(ev.error)};
+  r.onend=()=>{VOICE.on=false;VOICE.r=null;micUI()};
+  r.start();VOICE.r=r;VOICE.on=true;micUI()}catch(e){voiceErr('start')}}
 function aiChat(){const L=AI.mode==='local',c=$('#chat');if(!c)return;
  c.innerHTML=AI.msgs.length?AI.msgs.map(m=>`<div class="msg ${m.k}">${esc(m.t)}</div>`).join(''):`<p class="aihint">${L?(sel&&EL(sel)?'Try: right 20 · bigger · color red · center':'Select a block, or try: add button at bottom')+'<br>Type <b>help</b> for all commands.':'Describe what to build or change on this screen.'}</p>`;
  const b=$('#shB');b.scrollTop=b.scrollHeight;const g=$('#aiGo');if(g)g.innerHTML=AI.busy?'<svg class="ico" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg>':'<svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'}
 function fillAI(){const L=AI.mode==='local';
  $('#shT').innerHTML=AI.claude?`<span class="seg aimode"><button data-md="local" class="${L?'on':''}">Commands</button><button data-md="claude" class="${L?'':'on'}">Claude</button></span>`:'Assistant';
  $('#shB').innerHTML='<div class="chat" id="chat"></div>';
- $('#shF').innerHTML=`<form class="aiin" id="aiF">${SR&&L?'<button type="button" class="ib" id="aiMic" aria-label="Voice"><svg class="ico" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>':''}<input id="aiT" type="text" autocomplete="off" enterkeyhint="send" placeholder="${L?'Type a command':'Ask Claude'}"><button class="ib" id="aiGo" aria-label="Send"></button></form>`;
+ $('#shF').innerHTML=`<form class="aiin" id="aiF">${voiceAvail()?`<button type="button" class="ib" id="aiMic" aria-label="Voice input"><svg class="ico" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="button" class="ib lang" id="aiLang" aria-label="Voice language">${VOICE.lang==='ru-RU'?'RU':'EN'}</button>`:''}<input id="aiT" type="text" autocomplete="off" enterkeyhint="send" placeholder="${L?'Type a command':'Ask Claude'}"><button class="ib" id="aiGo" aria-label="Send"></button></form>`;
  $('#shT').querySelectorAll('[data-md]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();AI.mode=b.dataset.md;fillAI()});
  $('#aiF').onsubmit=ev=>{ev.preventDefault();const t=$('#aiT').value.trim();if(t){$('#aiT').value='';ask2(t)}};
- const mic=$('#aiMic');if(mic)mic.onclick=()=>{try{const r=new SR();r.lang=(navigator.language||'').startsWith('ru')?'ru-RU':'en-US';r.interimResults=false;mic.classList.add('on');r.onresult=ev=>ask2(ev.results[0][0].transcript);r.onend=()=>mic.classList.remove('on');r.onerror=()=>{mic.classList.remove('on');toast('Voice input unavailable')};r.start()}catch(_){toast('Voice input unavailable')}};
+ const mic=$('#aiMic');if(mic)mic.onclick=micTap;const lg=$('#aiLang');if(lg)lg.onclick=()=>{if(VOICE.on)return;VOICE.lang=VOICE.lang==='ru-RU'?'en-US':'ru-RU';try{localStorage.setItem('mb.vlang',VOICE.lang)}catch(_){}lg.textContent=VOICE.lang==='ru-RU'?'RU':'EN'};micUI();
  aiChat()}
 function ask2(t){if(AI.mode==='claude'&&AI.claude)return sendAI(t);AI.msgs.push({k:'u',t});AI.msgs.push({k:'a',t:runLocal(t)});if(AI.msgs.length>60)AI.msgs.splice(0,2);if(SH.cur==='ai')aiChat()}
 function pushMsg(k,t){AI.msgs.push({k,t});if(SH.cur==='ai')aiChat()}
