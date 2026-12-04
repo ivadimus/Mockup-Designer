@@ -118,6 +118,7 @@ body{-webkit-touch-callout:none}
 .gd{position:absolute;background:#ff5fa8}
 .zoom{position:absolute;right:max(12px,env(safe-area-inset-right,0px));top:12px;display:flex;flex-direction:column;gap:6px;align-items:center;z-index:3}
 .zoom .ib{width:44px;height:44px;background:#1a2036e6}
+@media(pointer:coarse){#zin,#zout{display:none}}
 .zoom small{font-size:12px;color:var(--mute);background:#1a2036e6;border-radius:8px;padding:2px 6px}
 #rot{position:absolute;left:12px;right:64px;top:12px;background:#1d3550;border-radius:14px;padding:8px 12px;font-size:13px;z-index:3;display:flex;gap:8px;align-items:center}
 #selbar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:6px;background:#1a2036f2;padding:6px;border-radius:999px;box-shadow:0 10px 30px #0008;z-index:4}
@@ -611,7 +612,7 @@ $('#ttlBtn').onclick=()=>openSheet('screens');$('#expBtn').onclick=()=>openSheet
 /* library */
 const LIB=[
  ['Shapes',[['rect','Square',{w:120,h:120,r:0}],['rect','Rounded',{w:160,h:110,r:28}],['ellipse','Circle',{w:110,h:110}],['rect','Pill',{w:220,h:64,r:999}],['squircle','Squircle',{w:120,h:120}],['clover','Clover',{w:110,h:110}],['scallop','Scallop',{w:120,h:120}],['drop','Drop',{w:110,h:110}],['blob','Blob',{w:150,h:140}],['sparkle','Sparkle',{w:72,h:72,fill:'#ffffff'}],['rect','Divider',{w:300,h:4,r:2,fill:'#ffffff',op:.3}]]],
- ['Components',[['rect','Button',{w:300,h:64,r:32,fill:'#5fc1f5',text:'Play',fs:18,fw:800,tc:'#1b2138'}],['ellipse','Icon button',{w:72,h:72,fill:'#5fc1f5',icon:'star',tc:'#1b2138'}],['rect','Card',{w:340,h:180,r:32}],['rect','Search',{w:340,h:60,r:30,icon:'search',text:'Search',al:'l',fw:500,tc:'#9fb0d6'}],['rect','Badge',{w:56,h:26,r:13,fill:'#ff6b6b',text:'NEW',fs:12,fw:700}],['ellipse','Avatar',{w:64,h:64,fill:'#8fd6ff',icon:'user',tc:'#1b2138'}],['__tab','Tab bar'],['__prog','Progress'],['__status','Status bar']]],
+ ['Components',[['rect','Button',{w:300,h:64,r:32,fill:'#5fc1f5',text:'Button',fs:18,fw:800,tc:'#1b2138'}],['ellipse','Icon button',{w:72,h:72,fill:'#5fc1f5',icon:'star',tc:'#1b2138'}],['rect','Card',{w:340,h:180,r:32}],['rect','Search',{w:340,h:60,r:30,icon:'search',text:'Search',al:'l',fw:500,tc:'#9fb0d6'}],['rect','Badge',{w:56,h:26,r:13,fill:'#ff6b6b',text:'NEW',fs:12,fw:700}],['ellipse','Avatar',{w:64,h:64,fill:'#8fd6ff',icon:'user',tc:'#1b2138'}],['__tab','Tab bar'],['__prog','Progress'],['__status','Status bar']]],
  ['Text and icons',[['none','Heading',{w:300,h:44,text:'Heading',fs:30,fw:800,al:'l'}],['none','Text',{w:300,h:24,text:'Screen description',fs:15,fw:400,al:'l',tc:'#9fb0d6'}],['none','Icon',{w:40,h:40,icon:'heart'}]]]];
 function centerW(){const a=avail();return{x:(a.w/2-V.tx)/V.s,y:(a.h/2-V.ty)/V.s}}
 function libItem(shape,o={}){const c=centerW();const w=Math.min(o.w||120,P.W-32),h=o.h||100;return mk(shape,Math.round(clamp(c.x-w/2,0,P.W-w)),Math.round(clamp(c.y-h/2,0,P.H-h)),w,h,{fill:'#1b2138',seed:Math.ceil(Math.random()*20),...o,w,h,name:o.name})}
@@ -724,8 +725,8 @@ function fillExp(){$('#shT').textContent='Export to Figma';
 /* ---------- AI ---------- */
 /* ---------- local command assistant (no LLM) ---------- */
 const NUMW={'один':1,'одну':1,'одна':1,'два':2,'две':2,'три':3,'четыре':4,'пять':5,'шесть':6,'семь':7,'восемь':8,'one':1,'two':2,'three':3,'four':4,'five':5,'six':6};
-const CW=[[['красн','red'],'#ff6b6b'],[['оранж','orange'],'#ff9f43'],[['желт','yellow'],'#ffd36b'],[['золот','gold'],'#f5b942'],[['зелен','салат','green'],'#6ee7a8'],[['голуб','бирюз','небесн','sky','cyan','light'],'#5fc1f5'],[['темн','dark','navy'],'#1b2138'],[['син','blue'],'#3e7fa9'],[['фиолет','сирен','purple','violet'],'#b28dff'],[['розов','pink'],'#ff8fc8'],[['бел','white'],'#ffffff'],[['черн','black'],'#0b0f1c'],[['серый','серая','серое','серым','серого','серую','gray','grey'],'#9fb0d6']];
-const ICW=[['звезд','star'],['сердц','heart'],['сердеч','heart'],['дом','home'],['поиск','search'],['лупа','search'],['профил','user'],['пользов','user'],['человеч','user'],['шестер','gear'],['настройк','gear'],['корзин','cart'],['магаз','cart'],['подар','gift'],['кубок','trophy'],['трофе','trophy'],['монет','coin'],['замок','lock'],['замк','lock'],['чат','chat'],['сообщ','chat'],['колокол','bell'],['уведом','bell'],['микроф','mic'],['плей','play'],['play','play'],['крест','close'],['закры','close'],['назад','back'],['вперед','next'],['плюс','plus'],['галоч','check'],['молни','bolt'],['картин','image'],['часы','clock'],['меню','menu'],['сетк','grid'],['wifi','wifi'],['вайфай','wifi'],['искр','sparkle']];
+const CW=[[['красн','red'],'#ff6b6b'],[['оранж','orange'],'#ff9f43'],[['желт','yellow'],'#ffd36b'],[['золот','gold'],'#f5b942'],[['зелен','салат','green'],'#6ee7a8'],[['голуб','бирюз','небесн','sky','cyan','light'],'#5fc1f5'],[['темн','dark','navy'],'#1b2138'],[['син','blue'],'#3b82f6'],[['фиолет','сирен','purple','violet'],'#b28dff'],[['розов','pink'],'#ff8fc8'],[['бел','white'],'#ffffff'],[['черн','black'],'#0b0f1c'],[['серый','серая','серое','серым','серого','серую','gray','grey'],'#9fb0d6']];
+const ICW=[['звезд','star'],['сердц','heart'],['сердеч','heart'],['дом','home'],['поиск','search'],['лупа','search'],['профил','user'],['пользов','user'],['человеч','user'],['шестер','gear'],['настройк','gear'],['корзин','cart'],['магаз','cart'],['подар','gift'],['кубок','trophy'],['трофе','trophy'],['монет','coin'],['замок','lock'],['замк','lock'],['чат','chat'],['сообщ','chat'],['колокол','bell'],['уведом','bell'],['микроф','mic'],['плей','play'],['play','play'],['крест','close'],['закры','close'],['назад','back'],['вперед','next'],['плюс','plus'],['галоч','check'],['молни','bolt'],['картин','image'],['часы','clock'],['меню','menu'],['сетк','grid'],['wifi','wifi'],['вайфай','wifi'],['искр','sparkle'],['star','star'],['heart','heart'],['home','home'],['house','home'],['search','search'],['user','user'],['profile','user'],['person','user'],['gear','gear'],['settings','gear'],['cart','cart'],['shop','cart'],['gift','gift'],['present','gift'],['trophy','trophy'],['cup','trophy'],['coin','coin'],['lock','lock'],['chat','chat'],['message','chat'],['bell','bell'],['notif','bell'],['mic','mic'],['close','close'],['cross','close'],['back','back'],['arrow','next'],['next','next'],['plus','plus'],['check','check'],['tick','check'],['bolt','bolt'],['lightning','bolt'],['image','image'],['picture','image'],['photo','image'],['clock','clock'],['time','clock'],['menu','menu'],['grid','grid']];
 const KINDS=[[['иконку-кнопк','иконка-кнопк','iconbutton'],'Icon button'],[['кнопк','button','btn'],'Button'],[['карточк','card','панел','panel'],'Card'],[['пилюл','pill'],'Pill'],[['поиск','search'],'Search'],[['бейдж','badge','значок'],'Badge'],[['аватар','avatar'],'Avatar'],[['заголов','title','heading','header'],'Heading'],[['текст','text','надпис','label','подпис'],'Text'],[['иконк','icon'],'Icon'],[['круг','circle','кружок','кружк'],'Circle'],[['квадрат','square'],'Square'],[['прямоуг','rect','блок','block','shape'],'Rounded'],[['волн','scallop'],'Scallop'],[['клевер','clover'],'Clover'],[['капл','drop'],'Drop'],[['блоб','blob','пятн'],'Blob'],[['сквиркл','squircle'],'Squircle'],[['искр','sparkle','звездочк'],'Sparkle'],[['лини','разделит','divider','line'],'Divider'],[['таб','tab','навигац'],'Tab bar'],[['прогресс','progress'],'Progress'],[['статус','status'],'Status bar']];
 const SHW=[['круг','ellipse'],['кругл','ellipse'],['circle','ellipse'],['овал','ellipse'],['сквиркл','squircle'],['клевер','clover'],['волн','scallop'],['scallop','scallop'],['блоб','blob'],['капл','drop'],['drop','drop'],['искр','sparkle'],['квадрат','rect'],['прямоуг','rect']];
 const VOCAB=['подвин','сдвин','перемест','двига','вправо','направо','влево','налево','вверх','наверх','вниз','увелич','уменьш','больше','меньше','цвет','покрас','добав','создай','удали','убери','дублир','копир','скругл','прозрач','центр','выровн','текст','иконк','кнопк','карточк','заголов','шрифт','ширин','высот','размер','экран','отмен','повтор','свяжи','переход','выбери','квадрат','поверн','красн','зелен','голуб','желт','фиолет','розов','оранж','черн','бел','темн','золот','жирн'];
@@ -740,6 +741,36 @@ function runLocal(raw){
  for(const part of parts){const r=cmd(part,raw);if(r)out.push(r)}
  if(JSON.stringify(P.screens)===before)undo.pop();updUR();render();saveSoon();
  return out.length?out.join('\n'):'Didn\'t get that. Try: "right 20", "bigger 30%", "color red", "center", "add button at bottom". Type "help" for the full list.'}
+const ADD_STEMS=['добав','созда','сдела','встав','постав','нарису','нужн','хоч','add','create','insert','place','make','draw','put','give','need','want','кругл','круг','квадрат','длинн','продолгов','овальн','широк','пилюл','round','circle','square','long','wide','pill','oval','rounded','больш','маленьк','крупн','мелк','огромн','big','large','huge','small','tiny','mini','сниз','внизу','вниз','сверх','вверху','наверх','вверх','слев','справ','центр','середин','посередин','bottom','top','left','right','center','centre','middle','надпис','написан','подпис','текст','says','saying','label','called','named','кнопк','button','btn','цвет','color','colou','штук','волн','клевер','капл','блоб','искр','сквиркл','scallop','clover','drop','blob','sparkle','squircle','иконк','icon','пожалуйст','please','котор','экран','screen'];
+const ADD_EXACT=new Set(['мне','с','со','в','во','на','и','по','для','еще','ещё','ещe','одну','одна','один','a','an','the','with','and','of','on','at','in','to','for','me','one','new','it','that','which','this','here','there','some','низ','верх','где','вот','там','тут','так','такую','такой','эту','этот','чтобы','было','будет','is','be','would','will']);
+function addSpec(part,raw,T,has,kind,item){
+ let shape=item[0],o={},name=kind;const isBtn=kind==='Button'||kind==='Icon button';
+ const round=has('кругл','round','circle','овальн','oval')&&kind!=='Circle',square=has('квадрат','square')&&kind!=='Square',long=has('длинн','продолгов','широк','пилюл','long','wide','pill'),
+  org=SHW.find(([w])=>T.some(t=>t.startsWith(w))&&!['круг','кругл','circle','квадрат','прямоуг','овал'].includes(w));
+ const base=item[2]||{};
+ if(isBtn||kind==='Card'||kind==='Badge'||kind==='Rounded'){
+  if(round){shape='ellipse';o.w=o.h=isBtn?96:Math.min(base.w||120,base.h||120);o.r=0;name='Round '+kind.toLowerCase()}
+  else if(square){shape='rect';o.w=o.h=isBtn?96:Math.min(base.w||120,base.h||120);o.r=isBtn?20:Math.min(16,o.w/4);name='Square '+kind.toLowerCase()}
+  else if(org){shape=org[1];o.w=o.h=isBtn?110:Math.min(base.w||120,base.h||120);name=SHAPES[org[1]]+' '+kind.toLowerCase()}
+  else if(long){shape='rect';o.r=999;o.w=Math.max(base.w||200,300);o.h=64;name='Pill '+kind.toLowerCase()}}
+ const k=has('огромн','huge')?1.7:has('больш','крупн','big','large')?1.35:has('маленьк','мелк','small','tiny','mini')?.7:1;
+ if(k!==1){o.w=Math.round((o.w||base.w||100)*k);o.h=Math.round((o.h||base.h||100)*k);o.fs=Math.round((base.fs||16)*Math.min(k,1.3))}
+ // label: quotes, marker phrase, or leftover words
+ let label=quoted(part);
+ if(label===null){const m=part.match(/(?:с\s+надписью|с\s+текстом|с\s+подписью|надпись|написано|подписью|текстом|that\s+says|which\s+says|saying|says|labell?ed|with\s+(?:the\s+)?(?:text|label)|called|named)\s*[:\-]?\s*(.+)$/i);
+  if(m){const w=m[1].trim().split(/\s+/);const tail=x=>{const t=x.toLowerCase().replace(/ё/g,'е');return ADD_EXACT.has(t)||['сниз','внизу','вниз','сверх','вверху','наверх','слев','справ','центр','bottom','top','left','right','center','middle'].some(s=>t.startsWith(s))||CW.some(([st])=>st.some(s=>t.startsWith(s)))};while(w.length>1&&tail(w[w.length-1]))w.pop();if(w.length>1&&ADD_EXACT.has(w[w.length-2]?.toLowerCase()))w.splice(-2);label=w.join(' ')}}
+ const iconW=ICW.find(([st])=>T.some(t=>t.startsWith(st)));
+ const iconCtx=has('иконк','icon')||/\b(со|with)\s/i.test(part)||kind==='Icon'||kind==='Icon button'||round||square;
+ if(label===null&&(isBtn||['Text','Heading','Badge','Card'].includes(kind))){
+  const ws=(part.match(/[\p{L}\p{N}#%'’-]+/gu)||[]);
+  const left=ws.filter(x=>{const t=x.toLowerCase().replace(/ё/g,'е');if(/^\d+%?$/.test(t)||NUMW[t]||ADD_EXACT.has(t))return false;if(iconW&&iconCtx&&t.startsWith(iconW[0]))return false;if(ADD_STEMS.some(st=>t.startsWith(st)))return false;if(CW.some(([st])=>st.some(c=>t.startsWith(c)||t===c)))return false;if(KINDS.some(([st])=>st.some(c=>t.startsWith(c))))return false;return true});
+  if(left.length)label=left.join(' ')}
+ if(label!==null){label=label.trim();if(label)label=label[0].toUpperCase()+label.slice(1);o.text=label}
+ else if(isBtn){if(round||square||org){o.text='';o.icon=o.icon||'plus'}else o.text='Button'}
+ if(iconW&&iconCtx){o.icon=iconW[1];if(label===null&&(round||square||org))o.text=''}
+ if(o.text&&shape!=='none'&&(round||square||org)&&!o.fs)o.fs=Math.max(12,Math.min(18,Math.round((o.w||96)/(o.text.length*.62+1))));
+ if(o.text&&!isBtn&&kind==='Card'){o.al='c'}
+ return{shape,o,name}}
 function cmd(part,raw){
  const T=words(part).map(fix),txt=T.join(' ');const has=(...s)=>T.some(t=>s.some(x=>t.startsWith(x)));const hasW=(...s)=>T.some(t=>s.includes(t));
  const numM=part.match(/(-?\d+(?:[.,]\d+)?)\s*(%|px|пикс)?/i);let n=numM?parseFloat(numM[1].replace(',','.')):null;const pct=numM&&numM[2]==='%';
@@ -763,15 +794,18 @@ function cmd(part,raw){
   const item=LIB.flatMap(g=>g[1]).find(x=>x[1]===kind);let cnt=clamp(Math.round(n&&!pct&&n<=8?n:1),1,8);
   const made=[];
   if(item[0].startsWith('__')){made.push(...composite(item[0]))}
-  else for(let i=0;i<cnt;i++){const o={...item[2]};if(color){if(item[0]==='none')o.tc=color;else o.fill=color}const q=quoted(raw);if(q&&(o.text||item[0]==='none'))o.text=q;
-   const ic=ICW.find(([s])=>T.some(t=>t.startsWith(s)));if(ic&&(kind==='Icon'||kind==='Icon button'))o.icon=ic[1];
-   made.push(libItem(item[0],{...o,name:kind+(cnt>1?' '+(i+1):'')}))}
+  else{const sp=addSpec(part,raw,T,has,kind,item);for(let i=0;i<cnt;i++){const o={...item[2],...sp.o};if(color){if(sp.shape==='none')o.tc=color;else o.fill=color}
+   made.push(libItem(sp.shape,{...o,name:sp.name+(cnt>1?' '+(i+1):'')}))}}
   const W=P.W,H=P.H,gap=12;
   if(!item[0].startsWith('__')){
    if(made.length>1){const row=made[0].w<=140;if(row){const s=Math.min(made[0].w,(W-40-(made.length-1)*gap)/made.length);const tot=made.length*s+(made.length-1)*gap;made.forEach((m,i)=>{const k=s/m.w;m.w=Math.round(s);m.h=Math.round(m.h*k);m.x=Math.round((W-tot)/2+i*(s+gap))})}else{made.forEach((m,i)=>{m.x=Math.round((W-m.w)/2);m.y=made[0].y+i*(m.h+gap)})}}
    const bb={y1:Math.min(...made.map(m=>m.y)),y2:Math.max(...made.map(m=>m.y+m.h))},hh=bb.y2-bb.y1;let ty=null;
    const fg=SC().els.filter(o=>o.w*o.h<W*H*.3&&o.x<W&&o.x+o.w>0);if(has('сниз','внизу','вниз','низ','bottom')){const bt=fg.filter(o=>o.y>H*.75).map(o=>o.y);ty=(bt.length?Math.min(...bt)-16:H-40)-hh}else if(has('сверх','вверху','наверх','вверх','top')){const tp=fg.filter(o=>o.y+o.h<H*.25&&o.h>30).map(o=>o.y+o.h);ty=tp.length?Math.max(...tp)+16:60}else if(has('центр','середин','center','middle'))ty=(H-hh)/2;
-   else{const low=SC().els.reduce((a,x)=>Math.max(a,x.y+x.h<=H-110?x.y+x.h:0),0);ty=low&&low+16+hh<H-40?low+16:(H-hh)/2}
+   else{const bw=made.length>1&&made[0].w<=140?Math.max(...made.map(m=>m.x+m.w))-Math.min(...made.map(m=>m.x)):Math.max(...made.map(m=>m.w)),x1=(W-bw)/2,x2=x1+bw;
+    const hit=y=>fg.some(o=>o.x<x2&&o.x+o.w>x1&&o.y<y+hh+12&&o.y+o.h+12>y);const low=fg.reduce((a,o)=>o.x<x2&&o.x+o.w>x1?Math.max(a,o.y+o.h+16):a,56);
+    ty=null;for(let y=Math.max(56,Math.round(low));y<=H-hh-34;y+=8)if(!hit(y)){ty=y;break}
+    if(ty===null)for(let y=56;y<=H-hh-34;y+=8)if(!hit(y)){ty=y;break}
+    if(ty===null)ty=(H-hh)/2}
    made.forEach(m=>{m.y=Math.round(m.y-bb.y1+ty);if(made.length===1){if(has('слев','left'))m.x=20;else if(has('справ','right'))m.x=W-m.w-20;else m.x=Math.round((W-m.w)/2)}})}
   SC().els.push(...made);sel=made[made.length-1].id;return `Added: ${kind}${made.length>1&&!item[0].startsWith('__')?' × '+made.length:''}.`}
  // element ops
