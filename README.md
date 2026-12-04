@@ -2,7 +2,7 @@
 
 Build app and game mockups on your phone, link screens into a flow, play it, and export to Figma.
 
-**Open it:** https://ivadimus.github.io/mockup-designer/
+**Open it:** https://ivadimus.github.io/Mockup-Designer/
 On iPhone, open it in Safari and tap Share → Add to Home Screen to run it full screen and offline.
 
 ## What it does
