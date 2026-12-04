@@ -258,6 +258,8 @@ ol.steps{margin:6px 0 0;padding-left:18px}
    <div id="stage"><svg id="cv"></svg></div>
    <div id="ov"></div>
    <div class="zoom">
+    <button class="ib" id="orBtn" aria-label="Rotate mockup" style="background:var(--sky);color:#0f1424"></button>
+    <small id="orLab" style="margin-bottom:6px">Portrait</small>
     <button class="ib" id="zin" aria-label="Zoom in"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
     <small id="zlab">100%</small>
     <button class="ib" id="zout" aria-label="Zoom out"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
@@ -475,8 +477,9 @@ $('#homeBtn').onclick=()=>{closeSheet();P=null;show('home');renderHome()};
 function layout(){document.body.classList.toggle('side',innerWidth>=760||innerWidth>innerHeight);
  $('#rot').hidden=true}
 $('#rotX').onclick=()=>{layout.dis=1;$('#rot').hidden=true};
-addEventListener('resize',()=>{layout();if(P)fit();onRotate()});
-function render(){stage.style.width=P.W+'px';stage.style.height=P.H+'px';cv.setAttribute('viewBox',`0 0 ${P.W} ${P.H}`);
+addEventListener('resize',()=>{layout();if(P)fit()});
+function orUI(){const l=P.orient==='l';$('#orBtn').innerHTML=l?'<svg class="ico" viewBox="0 0 24 24"><rect x="2" y="7" width="16" height="10" rx="2"/><path d="M21 14v-3a4 4 0 0 0-4-4h-1"/><path d="M18 5l-2 2 2 2"/></svg>':'<svg class="ico" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="16" rx="2"/><path d="M10 21h3a4 4 0 0 0 4-4v-1"/><path d="M19 18l-2-2-2 2"/></svg>';$('#orLab').textContent=l?'Landscape':'Portrait';$('#orBtn').setAttribute('aria-label',l?'Switch to portrait':'Switch to landscape')}
+function render(){orUI();stage.style.width=P.W+'px';stage.style.height=P.H+'px';cv.setAttribute('viewBox',`0 0 ${P.W} ${P.H}`);
  cv.innerHTML=screenSVG(SC(),P);$('#ttlName').textContent=SC().name;$('#ttlSub').textContent=`${P.name} · ${cur+1}/${P.screens.length}`;
  drawOv();if(SH.cur)SH.fill()}
 function redrawEl(e){const g=cv.querySelector(`[data-id="${e.id}"]`);if(g)g.outerHTML=elSVG(e)}
@@ -485,6 +488,7 @@ function fit(){const a=avail();const s=Math.min((a.w-40)/P.W,(a.h-40)/P.H);V.s=c
 function applyV(){stage.style.transform=`translate(${V.tx}px,${V.ty}px) scale(${V.s})`;$('#zlab').textContent=Math.round(V.s*100)+'%';drawOv()}
 function zoomAt(f,cx,cy){const ns=clamp(V.s*f,.05,8);const wx=(cx-V.tx)/V.s,wy=(cy-V.ty)/V.s;V.s=ns;V.tx=cx-wx*ns;V.ty=cy-wy*ns;applyV()}
 $('#zin').onclick=()=>{const a=avail();zoomAt(1.25,a.w/2,a.h/2)};$('#zout').onclick=()=>{const a=avail();zoomAt(.8,a.w/2,a.h/2)};$('#zfit').onclick=fit;
+$('#orBtn').onclick=()=>convertP(P.orient==='l'?'p':'l');
 let guides=[];
 function drawOv(){let h='';const e=sel&&EL(sel);
  if(e){const x=V.tx+e.x*V.s,y=V.ty+e.y*V.s,w=e.w*V.s,hh=e.h*V.s;
@@ -605,7 +609,7 @@ function prevComp(k){const m={__tab:'<rect x="2" y="18" width="48" height="16" r
 /* properties */
 function fillProps(){const e=sel&&EL(sel),B=$('#shB');
  if(!e){$('#shT').textContent='Screen';const s=SC();
-  B.innerHTML=`<div class="lbl">Name</div><input id="pS" value="${esc(s.name)}"><div class="lbl">Screen background</div>${sw(s.bg,'bg')}<div class="lbl">Canvas</div><div class="seg" id="pOr"><button data-v="p" class="${P.orient==='p'?'on':''}">Portrait 390×844</button><button data-v="l" class="${P.orient==='l'?'on':''}">Landscape 844×390</button></div><div class="lbl">Tips</div><p class="note" style="margin:0">The mockup follows your phone: turn it sideways to work in landscape. Tap a block to select it. Drag the handles to resize. Long-press a block for more actions. Two fingers zoom and pan the canvas. Tap a selected block again to open its properties.</p>`;
+  B.innerHTML=`<div class="lbl">Name</div><input id="pS" value="${esc(s.name)}"><div class="lbl">Screen background</div>${sw(s.bg,'bg')}<div class="lbl">Canvas</div><div class="seg" id="pOr"><button data-v="p" class="${P.orient==='p'?'on':''}">Portrait 390×844</button><button data-v="l" class="${P.orient==='l'?'on':''}">Landscape 844×390</button></div><div class="lbl">Tips</div><p class="note" style="margin:0">Use the rotate button by the zoom controls to switch the mockup between portrait and landscape. Tap a block to select it. Drag the handles to resize. Long-press a block for more actions. Two fingers zoom and pan the canvas. Tap a selected block again to open its properties.</p>`;
   $('#pS').onchange=ev=>{snap();s.name=ev.target.value||s.name;render();saveSoon()};
   $('#pOr').onclick=ev=>{const b=ev.target.closest('[data-v]');if(b&&b.dataset.v!==P.orient){convertP(b.dataset.v);fillProps()}};
   B.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{snap();s.bg=b.dataset.c;render();saveSoon()});B.querySelector('[data-pick]').oninput=ev=>{s.bg=ev.target.value;render();saveSoon()};return}
