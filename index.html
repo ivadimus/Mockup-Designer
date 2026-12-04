@@ -70,6 +70,15 @@ svg{display:block}
 .pcard small{display:block;margin:0 6px 4px;color:var(--mute);font-size:13px}
 .pcard .more{position:absolute;right:16px;top:16px;width:36px;height:36px;background:#0f1426cc}
 .empty{color:var(--mute);padding:20px 0}
+@media (orientation:landscape) and (max-height:620px),(min-width:960px){
+ #home .homegrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:start;max-width:1200px}
+ #home .hl{position:sticky;top:calc(20px + env(safe-area-inset-top,0px))}
+ #home .hero{flex-direction:column;align-items:flex-start;margin:22px 0 0}
+ #home .hero h2{font-size:clamp(26px,4.2vw,44px)}
+ #home .hr{padding-top:4px}
+ #home .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+}
+@media (orientation:landscape) and (max-height:620px){#home .pcard .pv{height:140px}#home .pcard .pv svg{max-height:126px}#home .hero h2{font-size:clamp(24px,3.6vw,34px)}}
 /* new project */
 .orients{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
 .orient{background:var(--panel2);border:2px solid transparent;border-radius:20px;padding:16px 8px;display:grid;justify-items:center;gap:10px;font-weight:600}
@@ -243,15 +252,17 @@ ol.steps{margin:6px 0 0;padding-left:18px}
 </section>
 
 <section id="home" class="scr" hidden>
- <div class="wrap">
+ <div class="wrap homegrid">
+  <div class="hl">
   <div class="brand"><svg><use href="#logo"/></svg><b>Mockup Builder</b></div>
   <div class="hero">
    <h2>Build a mockup. Link the flow. Send it to Figma.</h2>
    <div class="acts"><button class="btn" id="newBtn"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New mockup</button><label class="btn ghost" for="impFile">Import .json</label><input type="file" id="impFile" accept=".json,application/json" hidden></div>
   </div>
-  <div class="grid" id="plist"></div>
+  </div>
+  <div class="hr"><div class="grid" id="plist"></div>
   <p class="note" id="iosHint" hidden style="margin-top:20px"><b>Install as an app.</b> In Safari tap Share, then "Add to Home Screen". It opens full screen, without the browser bar, and works offline.</p>
-  <p class="empty" id="syncNote"></p>
+  <p class="empty" id="syncNote"></p></div>
  </div>
 </section>
 
