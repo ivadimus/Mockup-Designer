@@ -75,6 +75,21 @@ svg{display:block}
 .orient{background:var(--panel2);border:2px solid transparent;border-radius:20px;padding:16px 8px;display:grid;justify-items:center;gap:10px;font-weight:600}
 .orient.on{border-color:var(--sky);background:#1d3550}
 .orient i{display:block;border:3px solid currentColor;border-radius:12px;opacity:.9}
+#orient{overflow:auto;background:radial-gradient(120% 60% at 0 0,#1d3a5a 0,transparent 60%),var(--bg)}
+.orients.big{margin:24px 0 8px}
+.orients.big .orient{padding:22px 10px 18px;border-radius:26px;color:#8d98b8;gap:8px}
+.orients.big .orient b{color:var(--ink);font-size:17px}
+.orients.big .orient small{color:var(--mute);font-weight:400;font-size:13px;text-align:center}
+.orients.big .orient.on{color:var(--sky)}
+.btn[disabled]{opacity:.45}
+#ctx{position:fixed;z-index:45;min-width:210px;background:#232a44;border-radius:18px;padding:6px;box-shadow:0 20px 50px #000b,0 0 0 1px #ffffff12}
+#ctx button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 14px;border-radius:12px;font-size:15px;text-align:left}
+#ctx button:active,#ctx button:hover{background:#2f3757}
+#ctx button.del{color:var(--red)}
+#ctx hr{border:0;height:1px;background:#ffffff14;margin:4px 8px}
+.tile{position:relative}
+.tile .x{position:absolute;top:0;right:0;width:32px;height:32px;border-radius:50%;background:#0f1426;display:grid;place-items:center;font-size:13px;color:var(--mute)}
+body{-webkit-touch-callout:none}
 /* editor */
 #editor{background:var(--board)}
 .top{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) 8px max(10px,env(safe-area-inset-left,0px));background:var(--bg);z-index:5}
@@ -89,7 +104,7 @@ svg{display:block}
 #ov{position:absolute;inset:0;pointer-events:none}
 .selbox{position:absolute;border:1.5px solid var(--sky);border-radius:2px}
 .hd{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;pointer-events:auto;display:grid;place-items:center;touch-action:none}
-.hd::after{content:"";width:13px;height:13px;border-radius:4px;background:#fff;border:2px solid var(--sky);box-shadow:0 1px 4px #0008}
+.hd::after{content:"";width:13px;height:13px;border-radius:4px;background:#fff;border:2px solid var(--sky);box-shadow:0 1px 4px #0008;transform:translate(var(--dx,0),var(--dy,0))}
 .sz{position:absolute;transform:translateX(-50%);background:var(--sky);color:#0f1424;font-size:12px;font-weight:700;padding:2px 8px;border-radius:8px;white-space:nowrap}
 .gd{position:absolute;background:#ff5fa8}
 .zoom{position:absolute;right:max(12px,env(safe-area-inset-right,0px));top:12px;display:flex;flex-direction:column;gap:6px;align-items:center;z-index:3}
@@ -216,6 +231,21 @@ ol.steps{margin:6px 0 0;padding-left:18px}
  <div class="bar"><i></i></div>
 </section>
 
+<section id="orient" class="scr" hidden>
+ <div class="wrap" style="display:flex;flex-direction:column;min-height:100%">
+  <div class="brand"><svg><use href="#logo"/></svg><b>Mockup Builder</b></div>
+  <h2 style="margin:28px 0 6px;font-size:clamp(28px,7vw,40px);line-height:1.05;letter-spacing:-.02em;font-weight:800">How will you hold the phone?</h2>
+  <p style="margin:0;color:var(--mute)">Pick the layout first. The canvas size and the editor follow it.</p>
+  <div class="orients big" id="oPick">
+   <button class="orient" data-o="p"><svg viewBox="0 0 80 120" width="80" height="120"><rect x="14" y="4" width="52" height="112" rx="12" fill="#1a2036" stroke="currentColor" stroke-width="3"/><rect x="22" y="18" width="36" height="22" rx="6" fill="#5fc1f5"/><rect x="22" y="46" width="36" height="8" rx="4" fill="#3a4366"/><rect x="22" y="94" width="36" height="12" rx="6" fill="#3a4366"/></svg><b>Portrait</b><small>390 × 844 · apps, most games</small></button>
+   <button class="orient" data-o="l"><svg viewBox="0 0 120 80" width="120" height="80"><rect x="4" y="14" width="112" height="52" rx="12" fill="#1a2036" stroke="currentColor" stroke-width="3"/><rect x="16" y="24" width="40" height="32" rx="6" fill="#5fc1f5"/><rect x="64" y="24" width="40" height="8" rx="4" fill="#3a4366"/><rect x="64" y="44" width="28" height="12" rx="6" fill="#3a4366"/></svg><b>Landscape</b><small>844 × 390 · action and racing games</small></button>
+  </div>
+  <label class="lbl" for="npName">Mockup name</label><input id="npName" placeholder="My mockup" value="">
+  <button class="btn" id="npGo" disabled style="margin-top:18px;width:100%">Choose a layout to start</button>
+  <button class="btn ghost" id="toHome" style="margin-top:10px;width:100%">Open my projects</button>
+ </div>
+</section>
+
 <section id="home" class="scr" hidden>
  <div class="wrap">
   <div class="brand"><svg><use href="#logo"/></svg><b>Mockup Builder</b></div>
@@ -272,6 +302,7 @@ ol.steps{margin:6px 0 0;padding-left:18px}
  <div id="pstage"></div>
 </section>
 
+<div id="ctx" hidden></div>
 <div id="modal" hidden><div class="box" id="mbox"></div></div>
 <div id="toast"></div>
 
@@ -411,7 +442,7 @@ function dbPut(p){DB.collection('data/users/'+UID).doc(p.id).set({name:p.name,up
 (async()=>{try{const [db,user]=await Promise.all([use('db'),use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;DB=db;UID=id;
  const snap=await db.collection('data/users/'+id).get();const seen=new Set();
  snap.docs.forEach(d=>{try{const p=JSON.parse(d.data().json);seen.add(p.id);const i=PR.findIndex(x=>x.id===p.id);if(i<0)PR.push(p);else if(PR[i].upd<p.upd&&PR[i]!==P)PR[i]=p}catch(_){}});
- PR.forEach(p=>{if(!seen.has(p.id))dbPut(p)});
+ PR.forEach(p=>{if(!seen.has(p.id))dbPut(p)});try{const l=await db.doc('data/users/'+id+'/meta/lib').get();if(l.exists){const m=JSON.parse(l.data().json);if(Array.isArray(m)&&m.length>=MYLIB.length){MYLIB=m;try{localStorage.setItem('mb.lib',l.data().json)}catch(_){}}}else if(MYLIB.length)saveLib()}catch(_){}
  $('#syncNote').textContent='Projects sync with your account: start on the phone, export from the desktop.';
  if(!$('#home').hidden)renderHome()}catch(_){}})();
 
@@ -422,14 +453,20 @@ function updUR(){$('#undoBtn').disabled=!undo.length;$('#redoBtn').disabled=!red
 $('#undoBtn').onclick=()=>restore(undo,redo);$('#redoBtn').onclick=()=>restore(redo,undo);
 
 /* ---------- screens: splash / home ---------- */
-const show=id=>['home','editor','player'].forEach(s=>$('#'+s).hidden=s!==id);
+const show=id=>['orient','home','editor','player'].forEach(s=>$('#'+s).hidden=s!==id);
 function endSplash(){const s=$('#splash');if(s.classList.contains('out'))return;s.classList.add('out');setTimeout(()=>s.hidden=true,500)}
 $('#splash').onclick=endSplash;setTimeout(endSplash,matchMedia('(prefers-reduced-motion:reduce)').matches?600:1900);
 function renderHome(){PR.sort((a,b)=>b.upd-a.upd);
  $('#plist').innerHTML=PR.map(p=>`<div class="pcard" data-p="${p.id}"><div class="pv">${thumb(p.screens[0],p)}</div><b>${esc(p.name)}</b><small>${p.screens.length} screens · ${p.orient==='l'?'landscape':'portrait'}</small><button class="ib more" data-del="${p.id}" aria-label="Delete"><svg class="ico" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>`).join('')||'<p class="empty">No mockups yet.</p>'}
 $('#plist').onclick=async ev=>{const d=ev.target.closest('[data-del]');if(d){ev.stopPropagation();const p=PR.find(x=>x.id===d.dataset.del);if(await ask('Delete mockup?',`«${p.name}» will be deleted permanently.`,'Delete',true)){PR=PR.filter(x=>x!==p);if(DB)DB.collection('data/users/'+UID).doc(p.id).delete().catch(()=>{});saveSoon();renderHome()}return}
  const c=ev.target.closest('[data-p]');if(c)openProject(PR.find(x=>x.id===c.dataset.p))};
-$('#newBtn').onclick=()=>{let o='p';
+let OR=null;
+function startOrient(){OR=null;$('#npName').value='';$('#oPick').querySelectorAll('.orient').forEach(x=>x.classList.remove('on'));$('#npGo').disabled=true;$('#npGo').textContent='Choose a layout to start';$('#toHome').textContent=PR.length?`Open my projects (${PR.length})`:'Open my projects';show('orient')}
+$('#oPick').onclick=ev=>{const b=ev.target.closest('.orient');if(!b)return;OR=b.dataset.o;$('#oPick').querySelectorAll('.orient').forEach(x=>x.classList.toggle('on',x===b));$('#npGo').disabled=false;$('#npGo').textContent=OR==='l'?'Start in landscape':'Start in portrait'};
+$('#npGo').onclick=()=>{if(!OR)return;const l=OR==='l';const p={id:uid(),name:$('#npName').value.trim()||'My mockup',orient:OR,W:l?844:390,H:l?390:844,screens:[{id:uid(),name:'Screen 1',bg:'#3e7fa9',els:[]}],upd:Date.now()};PR.push(p);saveSoon();openProject(p)};
+$('#toHome').onclick=()=>{show('home');renderHome()};
+$('#newBtn').onclick=startOrient;
+const _unusedNew=()=>{let o='p';
  modal(`<h3>New mockup</h3><p>Orientation sets the screen size and how you work on the phone.</p><div class="orients"><button class="orient on" data-o="p"><i style="width:34px;height:62px"></i>Portrait<small style="color:var(--mute);font-weight:400">390 × 844</small></button><button class="orient" data-o="l"><i style="width:62px;height:34px;margin:14px 0"></i>Landscape<small style="color:var(--mute);font-weight:400">844 × 390</small></button></div><input id="npName" placeholder="Name" value="My mockup"><div class="acts2"><button class="btn ghost" data-x>Cancel</button><button class="btn" id="npGo">Create</button></div>`);
  $('#mbox').querySelectorAll('.orient').forEach(b=>b.onclick=()=>{o=b.dataset.o;$('#mbox').querySelectorAll('.orient').forEach(x=>x.classList.toggle('on',x===b))});
  $('#npGo').onclick=()=>{const l=o==='l';const p={id:uid(),name:$('#npName').value.trim()||'My mockup',orient:o,W:l?844:390,H:l?390:844,screens:[{id:uid(),name:'Screen 1',bg:'#3e7fa9',els:[]}],upd:Date.now()};PR.push(p);closeModal();saveSoon();openProject(p)}};
@@ -462,7 +499,7 @@ let guides=[];
 function drawOv(){let h='';const e=sel&&EL(sel);
  if(e){const x=V.tx+e.x*V.s,y=V.ty+e.y*V.s,w=e.w*V.s,hh=e.h*V.s;
   h+=`<div class="selbox" style="left:${x}px;top:${y}px;width:${w}px;height:${hh}px"></div>`;
-  [['nw',0,0],['n',.5,0],['ne',1,0],['e',1,.5],['se',1,1],['s',.5,1],['sw',0,1],['w',0,.5]].forEach(([d,a,b])=>{if((d==='n'||d==='s')&&w<70)return;if((d==='e'||d==='w')&&hh<70)return;h+=`<div class="hd" data-h="${d}" style="left:${x+w*a}px;top:${y+hh*b}px"></div>`});
+  const tiny=w<56||hh<56;[['nw',0,0],['n',.5,0],['ne',1,0],['e',1,.5],['se',1,1],['s',.5,1],['sw',0,1],['w',0,.5]].forEach(([d,a,b])=>{if((d==='n'||d==='s')&&(hh<90||w<90))return;if((d==='e'||d==='w')&&(w<90||hh<90))return;if(tiny&&d!=='se'&&d!=='nw')return;const o=10,dx=a===0?-o:a===1?o:0,dy=b===0?-o:b===1?o:0;h+=`<div class="hd" data-h="${d}" style="left:${x+w*a+dx}px;top:${y+hh*b+dy}px;--dx:${-dx}px;--dy:${-dy}px"></div>`});
   h+=`<div class="sz" style="left:${x+w/2}px;top:${y+hh+14}px">${Math.round(e.w)} × ${Math.round(e.h)}</div>`}
  guides.forEach(g=>{h+=g.v?`<div class="gd" style="left:${V.tx+g.p*V.s}px;top:0;bottom:0;width:1px"></div>`:`<div class="gd" style="top:${V.ty+g.p*V.s}px;left:0;right:0;height:1px"></div>`});
  ov.innerHTML=h;$('#selbar').hidden=!e;if(e)$('#selbar').style.left=avail().w/2+'px'}
@@ -476,16 +513,16 @@ function cands(e){const X=[0,P.W/2,P.W],Y=[0,P.H/2,P.H];SC().els.forEach(o=>{if(
 const pts=new Map();let G=null;
 vp.addEventListener('pointerdown',ev=>{if(ev.target.closest('.zoom,#selbar,#rot'))return;
  vp.setPointerCapture(ev.pointerId);const r=vp.getBoundingClientRect();pts.set(ev.pointerId,{x:ev.clientX-r.left,y:ev.clientY-r.top});
- if(pts.size===2){const [a,b]=[...pts.values()];if(G&&G.moved&&G.mode!=='pan')saveSoon();G={mode:'pinch',d0:Math.hypot(a.x-b.x,a.y-b.y),m0:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},v0:{...V}};guides=[];return}
+ if(pts.size===2){if(G)clearTimeout(G.lp);const [a,b]=[...pts.values()];if(G&&G.moved&&G.mode!=='pan')saveSoon();G={mode:'pinch',d0:Math.hypot(a.x-b.x,a.y-b.y),m0:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},v0:{...V}};guides=[];return}
  if(pts.size>2)return;
  const p=pts.get(ev.pointerId),hd=ev.target.closest('[data-h]'),g=ev.target.closest('[data-id]');
  if(hd){const e=EL(sel);G={mode:'resize',d:hd.dataset.h,p0:p,o:{x:e.x,y:e.y,w:e.w,h:e.h},e}}
- else if(g){const e=EL(g.dataset.id);const was=sel===e.id;select(e.id);G={mode:'move',p0:p,o:{x:e.x,y:e.y},e,was}}
+ else if(g){const e=EL(g.dataset.id);const was=sel===e.id;select(e.id);G={mode:'move',p0:p,o:{x:e.x,y:e.y},e,was};const cx=ev.clientX,cy=ev.clientY,gg=G;if(ev.pointerType!=='mouse')G.lp=setTimeout(()=>{if(G===gg&&!gg.moved){G=null;pts.clear();navigator.vibrate?.(12);ctxMenu(e,cx,cy)}},480)}
  else G={mode:'pan',p0:p,v0:{...V}}});
 vp.addEventListener('pointermove',ev=>{if(!pts.has(ev.pointerId)||!G)return;const r=vp.getBoundingClientRect();const p={x:ev.clientX-r.left,y:ev.clientY-r.top};pts.set(ev.pointerId,p);
  if(G.mode==='pinch'){if(pts.size<2)return;const [a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};const ns=clamp(G.v0.s*d/G.d0,.05,8);const wx=(G.m0.x-G.v0.tx)/G.v0.s,wy=(G.m0.y-G.v0.ty)/G.v0.s;V.s=ns;V.tx=m.x-wx*ns;V.ty=m.y-wy*ns;applyV();return}
  const dx=p.x-G.p0.x,dy=p.y-G.p0.y;if(!G.moved&&Math.hypot(dx,dy)<4)return;
- if(!G.moved){G.moved=true;if(G.mode!=='pan')snap()}
+ if(!G.moved){G.moved=true;clearTimeout(G.lp);if(G.mode!=='pan')snap()}
  if(G.mode==='pan'){V.tx=G.v0.tx+dx;V.ty=G.v0.ty+dy;applyV();return}
  const e=G.e,th=7/V.s,C=cands(e);guides=[];
  if(G.mode==='move'){let nx=G.o.x+dx/V.s,ny=G.o.y+dy/V.s;
@@ -501,7 +538,7 @@ vp.addEventListener('pointermove',ev=>{if(!pts.has(ev.pointerId)||!G)return;cons
   if(x2-x1<6){if(d.includes('w'))x1=x2-6;else x2=x1+6}if(y2-y1<6){if(d.includes('n'))y1=y2-6;else y2=y1+6}
   Object.assign(e,{x:Math.round(x1),y:Math.round(y1),w:Math.round(x2-x1),h:Math.round(y2-y1)});redrawEl(e)}
  drawOv()});
-function pEnd(ev){if(!pts.has(ev.pointerId))return;pts.delete(ev.pointerId);
+function pEnd(ev){if(!pts.has(ev.pointerId))return;pts.delete(ev.pointerId);if(G)clearTimeout(G.lp);
  if(G&&G.mode==='pinch'){if(pts.size===0)G=null;else{const [id,p]=[...pts.entries()][0];G={mode:'pan',p0:p,v0:{...V},moved:true}}return}
  if(!G)return;
  if(G.moved&&G.mode!=='pan')saveSoon();
@@ -519,6 +556,7 @@ addEventListener('keydown',ev=>{if(!P||$('#editor').hidden||ev.target.closest('i
 /* actions */
 function act(a){const e=sel&&EL(sel);if(!e)return;const L=SC().els,i=L.indexOf(e);
  if(a==='props')return openSheet('props');
+ if(a==='lib')return addToLib(e);
  snap();
  if(a==='dup'){const c={...e,id:uid(),x:e.x+16,y:e.y+16,name:(e.name||'')+' copy'};L.splice(i+1,0,c);sel=c.id}
  if(a==='up'&&i<L.length-1)[L[i],L[i+1]]=[L[i+1],L[i]];
@@ -527,10 +565,24 @@ function act(a){const e=sel&&EL(sel);if(!e)return;const L=SC().els,i=L.indexOf(e
  render();saveSoon()}
 $('#selbar').onclick=ev=>{const b=ev.target.closest('[data-a]');if(b)act(b.dataset.a)};
 
+/* ---------- my library + context menu ---------- */
+let MYLIB=[];try{MYLIB=JSON.parse(localStorage.getItem('mb.lib')||'[]')}catch(_){}
+function saveLib(){try{localStorage.setItem('mb.lib',JSON.stringify(MYLIB))}catch(_){}if(DB&&UID)DB.doc('data/users/'+UID+'/meta/lib').set({json:JSON.stringify(MYLIB)}).catch(()=>{})}
+function addToLib(e){const t={};['shape','w','h','fill','r','op','text','fs','fw','tc','al','icon','seed'].forEach(k=>{if(e[k]!==undefined)t[k]=e[k]});t.name=(e.name||e.text||SHAPES[e.shape]||'Block').replace(/ copy$/,'');MYLIB.unshift(t);saveLib();toast('Added "'+t.name+'" to My blocks');if(SH.cur==='lib')fillLib()}
+const ctx=$('#ctx');
+function ctxMenu(e,x,y){sel=e.id;drawOv();
+ const it=[['lib','Add to Library','<path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16l-8-4-8 4z"/><path d="M12 7v6M9 10h6"/>'],['props','Properties','<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>'],['dup','Duplicate','<rect x="9" y="9" width="12" height="12" rx="3"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>'],['front','Bring to front','<path d="M12 19V5M6 11l6-6 6 6"/>'],['back','Send to back','<path d="M12 5v14M6 13l6 6 6-6"/>'],['-'],['del','Delete','<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>']];
+ ctx.innerHTML=it.map(([a,t,p])=>a==='-'?'<hr>':`<button data-c="${a}" class="${a==='del'?'del':''}"><svg class="ico" viewBox="0 0 24 24">${p}</svg>${t}</button>`).join('');
+ ctx.hidden=false;const w=ctx.offsetWidth,h=ctx.offsetHeight;ctx.style.left=clamp(x-w/2,12,innerWidth-w-12)+'px';ctx.style.top=clamp(y+14,12,innerHeight-h-12)+'px';if(y+14+h>innerHeight-12)ctx.style.top=clamp(y-h-14,12,innerHeight-h-12)+'px'}
+ctx.onclick=ev=>{const b=ev.target.closest('[data-c]');if(!b)return;ctx.hidden=true;const a=b.dataset.c,e=sel&&EL(sel);if(!e)return;
+ if(a==='front'||a==='back'){snap();const L=SC().els;L.splice(L.indexOf(e),1);a==='front'?L.push(e):L.unshift(e);render();saveSoon();return}act(a)};
+addEventListener('pointerdown',ev=>{if(!ctx.hidden&&!ev.target.closest('#ctx'))ctx.hidden=true},true);
+vp.addEventListener('contextmenu',ev=>{ev.preventDefault();const g=ev.target.closest('[data-id]');if(g){const e=EL(g.dataset.id);if(e){G=null;pts.clear();ctxMenu(e,ev.clientX,ev.clientY)}}});
+
 /* ---------- sheets ---------- */
 const SH={cur:null,fill(){({lib:fillLib,ai:fillAI,screens:fillScreens,props:fillProps,exp:fillExp})[SH.cur]()}};
 function openSheet(n){if(SH.cur===n&&$('#sheet').classList.contains('open')&&n!=='props')return closeSheet();const nw=SH.cur!==n;SH.cur=n;$('#shF').innerHTML='';SH.fill();if(nw)$('#shB').scrollTop=0;$('#sheet').classList.add('open');document.querySelectorAll('.dock [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===n));setTimeout(()=>{ensureVisible();drawOv()},300)}
-function closeSheet(){SH.cur=null;$('#sheet').classList.remove('open','tall');setTimeout(()=>P&&drawOv(),300);document.querySelectorAll('.dock [data-s]').forEach(b=>b.classList.remove('on'))}
+function closeSheet(){SH.cur=null;$('#sheet').classList.remove('open','tall');setTimeout(()=>{if(!P)return;const v=avail();if(V.s<Math.min((v.w-40)/P.W,(v.h-40)/P.H)-.01)fit();else drawOv()},300);document.querySelectorAll('.dock [data-s]').forEach(b=>b.classList.remove('on'))}
 function ensureVisible(){if(!P)return;const a=avail();const e=SH.cur==='props'&&sel&&EL(sel);
  if(e&&!document.body.classList.contains('side')){const fs=Math.min((a.w-40)/P.W,(a.h-40)/P.H);V.s=clamp(Math.min(a.w*.55/e.w,a.h*.6/e.h),fs,2);V.tx=a.w/2-(e.x+e.w/2)*V.s;V.ty=a.h/2-(e.y+e.h/2)*V.s;applyV();return}
  const bottom=V.ty+P.H*V.s,right=V.tx+P.W*V.s;if(bottom>a.h+20||right>a.w+20||V.s*P.H>a.h)fit()}
@@ -551,9 +603,12 @@ function composite(k){const W=P.W,H=P.H,c=centerW();
  if(k==='__tab'){const w=Math.min(350,W-40),x=(W-w)/2,y=H-104,ic=['home','chat','grid','user'];return[mk('rect',x,y,w,80,{r:40,name:'Tab bar'}),...ic.map((n,i)=>mk(i?'none':'ellipse',Math.round(x+w/8*(2*i+1)-28),y+12,56,56,{fill:'#5fc1f5',icon:n,tc:i?'#ffffff':'#1b2138',name:'Tab '+n}))]}
  if(k==='__prog'){const w=Math.min(280,W-40),x=Math.round(c.x-w/2),y=Math.round(c.y);return[mk('rect',x,y,w,14,{r:7,fill:'#262d48',name:'Progress bg'}),mk('rect',x,y,Math.round(w*.62),14,{r:7,fill:'#5fc1f5',name:'Progress'})]}
  if(k==='__status')return[mk('none',24,12,80,28,{text:'9:41',fs:15,al:'l',name:'Time'}),mk('none',W-72,14,48,24,{icon:'wifi',name:'Wifi'})]}
+function tilePrev(e){const sc=Math.min(52/Math.max(e.w,e.h),1);return `<svg viewBox="${-(52/sc-e.w)/2} ${-(52/sc-e.h)/2} ${52/sc} ${52/sc}">${elSVG(e)}</svg>`}
 function fillLib(){$('#shT').textContent='Library';
- $('#shB').innerHTML=LIB.map(([g,items],gi)=>`<div class="lbl">${g}</div><div class="tiles">`+items.map(([s,n,o],i)=>{const pv=s.startsWith('__')?prevComp(s):(()=>{const e=mk(s,0,0,o.w,o.h,{seed:4,...o});const sc=Math.min(52/Math.max(e.w,e.h),1);return `<svg viewBox="${-(52/sc-e.w)/2} ${-(52/sc-e.h)/2} ${52/sc} ${52/sc}">${elSVG(e)}</svg>`})();return `<button class="tile" data-g="${gi}" data-i="${i}">${pv}${n}</button>`}).join('')+'</div>').join('');
- $('#shB').onclick=ev=>{const t=ev.target.closest('.tile');if(!t)return;const [s,n,o]=LIB[t.dataset.g][1][t.dataset.i];snap();
+ $('#shB').innerHTML=`<div class="lbl">My blocks</div>${MYLIB.length?`<div class="tiles">${MYLIB.map((t,i)=>`<button class="tile" data-my="${i}">${tilePrev(mk(t.shape,0,0,t.w,t.h,{...t}))}<span style="max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px">${esc(t.name||'Block')}</span><span class="x" data-rm="${i}" aria-label="Remove">✕</span></button>`).join('')}</div>`:'<p class="note" style="margin:0">Customise a block, then long-press it (or right-click) and choose Add to Library. It will appear here.</p>'}`+LIB.map(([g,items],gi)=>`<div class="lbl">${g}</div><div class="tiles">`+items.map(([s,n,o],i)=>{const pv=s.startsWith('__')?prevComp(s):(()=>{const e=mk(s,0,0,o.w,o.h,{seed:4,...o});const sc=Math.min(52/Math.max(e.w,e.h),1);return `<svg viewBox="${-(52/sc-e.w)/2} ${-(52/sc-e.h)/2} ${52/sc} ${52/sc}">${elSVG(e)}</svg>`})();return `<button class="tile" data-g="${gi}" data-i="${i}">${pv}${n}</button>`}).join('')+'</div>').join('');
+ $('#shB').onclick=ev=>{const rm=ev.target.closest('[data-rm]');if(rm){ev.stopPropagation();const t=MYLIB[+rm.dataset.rm];MYLIB.splice(+rm.dataset.rm,1);saveLib();fillLib();toast('Removed "'+(t.name||'Block')+'"');return}
+  const t=ev.target.closest('.tile');if(!t)return;if(t.dataset.my!==undefined){const tp=MYLIB[+t.dataset.my];snap();const e=libItem(tp.shape,{...tp});SC().els.push(e);sel=e.id;if(!document.body.classList.contains('side'))closeSheet();render();saveSoon();return}
+  const [s,n,o]=LIB[t.dataset.g][1][t.dataset.i];snap();
   const add=s.startsWith('__')?composite(s):[libItem(s,{...o,name:n})];SC().els.push(...add);sel=add[add.length-1].id;if(!document.body.classList.contains('side'))closeSheet();render();saveSoon()}}
 function prevComp(k){const m={__tab:'<rect x="2" y="18" width="48" height="16" rx="8" fill="#1b2138"/><circle cx="10" cy="26" r="5" fill="#5fc1f5"/><circle cx="22" cy="26" r="2" fill="#fff"/><circle cx="32" cy="26" r="2" fill="#fff"/><circle cx="42" cy="26" r="2" fill="#fff"/>',__prog:'<rect x="4" y="22" width="44" height="8" rx="4" fill="#262d48"/><rect x="4" y="22" width="28" height="8" rx="4" fill="#5fc1f5"/>',__status:'<text x="4" y="20" font-size="10" font-weight="600" fill="#fff" font-family="Poppins">9:41</text><rect x="34" y="13" width="14" height="7" rx="2" fill="none" stroke="#fff"/>'};return `<svg viewBox="0 0 52 52">${m[k]}</svg>`}
 
@@ -577,7 +632,7 @@ function fillProps(){const e=sel&&EL(sel),B=$('#shB');
  <div class="lbl">On tap, go to (prototype)</div><select id="pL"><option value="">No link</option>${P.screens.map((s,i)=>i===cur?'':`<option value="${s.id}" ${e.link===s.id?'selected':''}>→ ${esc(s.name)}</option>`).join('')}<option value="__new">+ New screen and link</option></select>
  <div class="lbl">Position and size</div><div class="num">${['x','y','w','h'].map(k=>`<div><label>${k.toUpperCase()}</label><input type="number" inputmode="numeric" data-k="${k}" value="${Math.round(e[k])}"></div>`).join('')}</div>
  <div class="lbl">Layer name (for Figma)</div><input id="pN" value="${esc(e.name||'')}">
- <div class="acts2"><button class="btn ghost" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">Delete</button></div>`;
+ <div class="acts2"><button class="btn ghost" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">Delete</button></div><button class="btn ghost" data-act="lib" style="width:100%;margin-top:8px">Add to Library</button>`;
  const live=(fn,commit)=>ev=>{if(!live.on){snap();live.on=1}fn(ev);redrawEl(e);drawOv();saveSoon();if(commit)live.on=0};
  const end=()=>live.on=0;
  B.querySelectorAll('[data-shape]').forEach(b=>b.onclick=()=>{snap();e.shape=b.dataset.shape;if(e.shape==='none'&&!e.text&&!e.icon)e.text='Text';render()});
@@ -824,7 +879,7 @@ $('#pstage').onclick=ev=>{const g=ev.target.closest('[data-id]');const e=g&&P.sc
  const st=$('#pstage');st.classList.remove('hint');void st.offsetWidth;st.classList.add('hint')};
 
 /* boot */
-layout();renderHome();show('home');
+layout();renderHome();startOrient();
 {const sa=!/claude\.ai|claudeusercontent/.test(location.hostname)&&location.protocol==='https:';
  if(sa&&'serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(_){}}
  if(sa&&/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches)$('#iosHint').hidden=false}
