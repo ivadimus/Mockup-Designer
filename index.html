@@ -231,21 +231,6 @@ ol.steps{margin:6px 0 0;padding-left:18px}
  <div class="bar"><i></i></div>
 </section>
 
-<section id="orient" class="scr" hidden>
- <div class="wrap" style="display:flex;flex-direction:column;min-height:100%">
-  <div class="brand"><svg><use href="#logo"/></svg><b>Mockup Builder</b></div>
-  <h2 style="margin:28px 0 6px;font-size:clamp(28px,7vw,40px);line-height:1.05;letter-spacing:-.02em;font-weight:800">How will you hold the phone?</h2>
-  <p style="margin:0;color:var(--mute)">Pick the layout first. The canvas size and the editor follow it.</p>
-  <div class="orients big" id="oPick">
-   <button class="orient" data-o="p"><svg viewBox="0 0 80 120" width="80" height="120"><rect x="14" y="4" width="52" height="112" rx="12" fill="#1a2036" stroke="currentColor" stroke-width="3"/><rect x="22" y="18" width="36" height="22" rx="6" fill="#5fc1f5"/><rect x="22" y="46" width="36" height="8" rx="4" fill="#3a4366"/><rect x="22" y="94" width="36" height="12" rx="6" fill="#3a4366"/></svg><b>Portrait</b><small>390 × 844 · apps, most games</small></button>
-   <button class="orient" data-o="l"><svg viewBox="0 0 120 80" width="120" height="80"><rect x="4" y="14" width="112" height="52" rx="12" fill="#1a2036" stroke="currentColor" stroke-width="3"/><rect x="16" y="24" width="40" height="32" rx="6" fill="#5fc1f5"/><rect x="64" y="24" width="40" height="8" rx="4" fill="#3a4366"/><rect x="64" y="44" width="28" height="12" rx="6" fill="#3a4366"/></svg><b>Landscape</b><small>844 × 390 · action and racing games</small></button>
-  </div>
-  <label class="lbl" for="npName">Mockup name</label><input id="npName" placeholder="My mockup" value="">
-  <button class="btn" id="npGo" disabled style="margin-top:18px;width:100%">Choose a layout to start</button>
-  <button class="btn ghost" id="toHome" style="margin-top:10px;width:100%">Open my projects</button>
- </div>
-</section>
-
 <section id="home" class="scr" hidden>
  <div class="wrap">
   <div class="brand"><svg><use href="#logo"/></svg><b>Mockup Builder</b></div>
@@ -453,23 +438,28 @@ function updUR(){$('#undoBtn').disabled=!undo.length;$('#redoBtn').disabled=!red
 $('#undoBtn').onclick=()=>restore(undo,redo);$('#redoBtn').onclick=()=>restore(redo,undo);
 
 /* ---------- screens: splash / home ---------- */
-const show=id=>['orient','home','editor','player'].forEach(s=>$('#'+s).hidden=s!==id);
+const show=id=>['home','editor','player'].forEach(s=>$('#'+s).hidden=s!==id);
 function endSplash(){const s=$('#splash');if(s.classList.contains('out'))return;s.classList.add('out');setTimeout(()=>s.hidden=true,500)}
 $('#splash').onclick=endSplash;setTimeout(endSplash,matchMedia('(prefers-reduced-motion:reduce)').matches?600:1900);
 function renderHome(){PR.sort((a,b)=>b.upd-a.upd);
  $('#plist').innerHTML=PR.map(p=>`<div class="pcard" data-p="${p.id}"><div class="pv">${thumb(p.screens[0],p)}</div><b>${esc(p.name)}</b><small>${p.screens.length} screens · ${p.orient==='l'?'landscape':'portrait'}</small><button class="ib more" data-del="${p.id}" aria-label="Delete"><svg class="ico" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>`).join('')||'<p class="empty">No mockups yet.</p>'}
 $('#plist').onclick=async ev=>{const d=ev.target.closest('[data-del]');if(d){ev.stopPropagation();const p=PR.find(x=>x.id===d.dataset.del);if(await ask('Delete mockup?',`«${p.name}» will be deleted permanently.`,'Delete',true)){PR=PR.filter(x=>x!==p);if(DB)DB.collection('data/users/'+UID).doc(p.id).delete().catch(()=>{});saveSoon();renderHome()}return}
  const c=ev.target.closest('[data-p]');if(c)openProject(PR.find(x=>x.id===c.dataset.p))};
-let OR=null;
-function startOrient(){OR=null;$('#npName').value='';$('#oPick').querySelectorAll('.orient').forEach(x=>x.classList.remove('on'));$('#npGo').disabled=true;$('#npGo').textContent='Choose a layout to start';$('#toHome').textContent=PR.length?`Open my projects (${PR.length})`:'Open my projects';show('orient')}
-$('#oPick').onclick=ev=>{const b=ev.target.closest('.orient');if(!b)return;OR=b.dataset.o;$('#oPick').querySelectorAll('.orient').forEach(x=>x.classList.toggle('on',x===b));$('#npGo').disabled=false;$('#npGo').textContent=OR==='l'?'Start in landscape':'Start in portrait'};
-$('#npGo').onclick=()=>{if(!OR)return;const l=OR==='l';const p={id:uid(),name:$('#npName').value.trim()||'My mockup',orient:OR,W:l?844:390,H:l?390:844,screens:[{id:uid(),name:'Screen 1',bg:'#3e7fa9',els:[]}],upd:Date.now()};PR.push(p);saveSoon();openProject(p)};
-$('#toHome').onclick=()=>{show('home');renderHome()};
-$('#newBtn').onclick=startOrient;
-const _unusedNew=()=>{let o='p';
- modal(`<h3>New mockup</h3><p>Orientation sets the screen size and how you work on the phone.</p><div class="orients"><button class="orient on" data-o="p"><i style="width:34px;height:62px"></i>Portrait<small style="color:var(--mute);font-weight:400">390 × 844</small></button><button class="orient" data-o="l"><i style="width:62px;height:34px;margin:14px 0"></i>Landscape<small style="color:var(--mute);font-weight:400">844 × 390</small></button></div><input id="npName" placeholder="Name" value="My mockup"><div class="acts2"><button class="btn ghost" data-x>Cancel</button><button class="btn" id="npGo">Create</button></div>`);
- $('#mbox').querySelectorAll('.orient').forEach(b=>b.onclick=()=>{o=b.dataset.o;$('#mbox').querySelectorAll('.orient').forEach(x=>x.classList.toggle('on',x===b))});
- $('#npGo').onclick=()=>{const l=o==='l';const p={id:uid(),name:$('#npName').value.trim()||'My mockup',orient:o,W:l?844:390,H:l?390:844,screens:[{id:uid(),name:'Screen 1',bg:'#3e7fa9',els:[]}],upd:Date.now()};PR.push(p);closeModal();saveSoon();openProject(p)}};
+const coarse=()=>matchMedia('(pointer:coarse)').matches;
+const devLand=()=>coarse()&&innerWidth>innerHeight;
+function newProject(){const l=devLand();const p={id:uid(),name:'Mockup '+(PR.length+1),orient:l?'l':'p',W:l?844:390,H:l?390:844,screens:[{id:uid(),name:'Screen 1',bg:'#3e7fa9',els:[]}],upd:Date.now()};PR.push(p);saveSoon();openProject(p)}
+$('#newBtn').onclick=newProject;
+function convertP(to){if(!P||P.orient===to)return;snap();const W1=P.W,H1=P.H,W2=to==='l'?844:390,H2=to==='l'?390:844;
+ const k=Math.min(W2/W1,H2/H1),ox=(W2-W1*k)/2,oy=(H2-H1*k)/2;
+ P.screens.forEach(sc=>sc.els.forEach(e=>{e.x=Math.round(ox+e.x*k);e.y=Math.round(oy+e.y*k);e.w=Math.max(2,Math.round(e.w*k));e.h=Math.max(2,Math.round(e.h*k));e.fs=Math.max(6,Math.round((e.fs||16)*k));if(e.r)e.r=Math.round(e.r*k)}));
+ P.orient=to;P.W=W2;P.H=H2;sel=null;render();saveSoon();requestAnimationFrame(fit);toast(to==='l'?'Switched to landscape. Undo restores it.':'Switched to portrait. Undo restores it.')}
+let lastLand=devLand();
+function onRotate(){const l=devLand();if(l===lastLand)return;lastLand=l;const to=l?'l':'p';
+ if(!P||$('#editor').hidden||P.orient===to||P.rotAsked||!coarse())return;
+ if(!P.screens.some(s=>s.els.length)){P.rotAsked=true;convertP(to);return}
+ const T=to==='l'?'landscape':'portrait',K=P.orient==='l'?'landscape':'portrait';
+ modal(`<h3>Switch to ${T}?</h3><p>You turned the phone. Rebuild this mockup as ${T}, or keep working in ${K}. I'll ask only once for this mockup.</p><div class="acts2"><button class="btn ghost" id="rK">Keep ${K}</button><button class="btn" id="rS">Switch to ${T}</button></div>`);
+ P.rotAsked=true;saveSoon();$('#rK').onclick=closeModal;$('#rS').onclick=()=>{closeModal();convertP(to)}}
 $('#impFile').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const p=JSON.parse(await f.text());if(!p.screens||!p.W)throw 0;p.id=uid();p.upd=Date.now();PR.push(p);saveSoon();renderHome();toast('Imported')}catch(_){toast('Not a Mockup Builder file')}ev.target.value=''};
 
 /* ---------- modal ---------- */
@@ -483,9 +473,9 @@ const V={s:1,tx:0,ty:0};
 function openProject(p){P=p;cur=0;sel=null;undo=[];redo=[];updUR();show('editor');layout();render();requestAnimationFrame(fit)}
 $('#homeBtn').onclick=()=>{closeSheet();P=null;show('home');renderHome()};
 function layout(){document.body.classList.toggle('side',innerWidth>=760||innerWidth>innerHeight);
- if(P)$('#rot').hidden=!(P.orient==='l'&&innerWidth<innerHeight&&innerWidth<600&&!layout.dis)}
+ $('#rot').hidden=true}
 $('#rotX').onclick=()=>{layout.dis=1;$('#rot').hidden=true};
-addEventListener('resize',()=>{layout();if(P)fit()});
+addEventListener('resize',()=>{layout();if(P)fit();onRotate()});
 function render(){stage.style.width=P.W+'px';stage.style.height=P.H+'px';cv.setAttribute('viewBox',`0 0 ${P.W} ${P.H}`);
  cv.innerHTML=screenSVG(SC(),P);$('#ttlName').textContent=SC().name;$('#ttlSub').textContent=`${P.name} · ${cur+1}/${P.screens.length}`;
  drawOv();if(SH.cur)SH.fill()}
@@ -615,8 +605,9 @@ function prevComp(k){const m={__tab:'<rect x="2" y="18" width="48" height="16" r
 /* properties */
 function fillProps(){const e=sel&&EL(sel),B=$('#shB');
  if(!e){$('#shT').textContent='Screen';const s=SC();
-  B.innerHTML=`<div class="lbl">Name</div><input id="pS" value="${esc(s.name)}"><div class="lbl">Screen background</div>${sw(s.bg,'bg')}<div class="lbl">Tips</div><p class="note" style="margin:0">Tap a block to select it. Drag the handles to resize. Two fingers zoom and pan the canvas. Tap a selected block again to open its properties.</p>`;
+  B.innerHTML=`<div class="lbl">Name</div><input id="pS" value="${esc(s.name)}"><div class="lbl">Screen background</div>${sw(s.bg,'bg')}<div class="lbl">Canvas</div><div class="seg" id="pOr"><button data-v="p" class="${P.orient==='p'?'on':''}">Portrait 390×844</button><button data-v="l" class="${P.orient==='l'?'on':''}">Landscape 844×390</button></div><div class="lbl">Tips</div><p class="note" style="margin:0">The mockup follows your phone: turn it sideways to work in landscape. Tap a block to select it. Drag the handles to resize. Long-press a block for more actions. Two fingers zoom and pan the canvas. Tap a selected block again to open its properties.</p>`;
   $('#pS').onchange=ev=>{snap();s.name=ev.target.value||s.name;render();saveSoon()};
+  $('#pOr').onclick=ev=>{const b=ev.target.closest('[data-v]');if(b&&b.dataset.v!==P.orient){convertP(b.dataset.v);fillProps()}};
   B.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{snap();s.bg=b.dataset.c;render();saveSoon()});B.querySelector('[data-pick]').oninput=ev=>{s.bg=ev.target.value;render();saveSoon()};return}
  $('#shT').textContent=e.name||SHAPES[e.shape];
  const rectish=e.shape==='rect';
@@ -879,7 +870,7 @@ $('#pstage').onclick=ev=>{const g=ev.target.closest('[data-id]');const e=g&&P.sc
  const st=$('#pstage');st.classList.remove('hint');void st.offsetWidth;st.classList.add('hint')};
 
 /* boot */
-layout();renderHome();startOrient();
+layout();renderHome();show('home');
 {const sa=!/claude\.ai|claudeusercontent/.test(location.hostname)&&location.protocol==='https:';
  if(sa&&'serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(_){}}
  if(sa&&/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches)$('#iosHint').hidden=false}
