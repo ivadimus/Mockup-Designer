@@ -119,7 +119,7 @@ body{-webkit-touch-callout:none}
 .dock button.on{color:var(--ink);background:var(--panel)}
 .dock button.on .ico{color:var(--sky)}
 .dock .ai .ico{color:var(--sky)}
-#sheet{position:absolute;left:0;right:0;bottom:0;height:min(50%,460px);background:var(--panel);border-radius:26px 26px 0 0;box-shadow:0 -12px 40px #0009;display:flex;flex-direction:column;z-index:6;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.9,.3,1)}
+#sheet{position:absolute;overflow:hidden;left:0;right:0;bottom:0;height:min(50%,460px);background:var(--panel);border-radius:26px 26px 0 0;box-shadow:0 -12px 40px #0009;display:flex;flex-direction:column;z-index:6;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.9,.3,1)}
 #sheet.open{transform:none}
 .sh-h{display:flex;align-items:center;gap:8px;padding:10px 12px 6px 18px}
 .sh-h b{flex:1;font-size:17px}
@@ -128,7 +128,7 @@ body{-webkit-touch-callout:none}
 .sh-h::before{content:"";position:absolute;left:50%;top:7px;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:#3a4366}
 #sheet.tall{height:calc(100% - 8px)}
 body.side .sh-h::before{display:none}
-.sh-b{flex:1;overflow:auto;padding:4px 16px 16px;user-select:text}
+.sh-b{flex:1;min-height:0;overflow:auto;padding:4px 16px 16px;user-select:text;display:flex;flex-direction:column}
 body.side #sheet{left:auto;top:0;width:min(340px,42vw);height:auto;border-radius:22px 0 0 22px;transform:translateX(105%)}
 body.side #sheet.open{transform:none}
 .lbl{color:var(--mute);font-size:13px;margin:14px 0 8px}
@@ -173,8 +173,16 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .msg.t{align-self:flex-start;background:none;color:var(--mute);font-size:12px;padding:0 6px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:8px 0}
 .chips button{flex:none;min-height:44px;background:var(--panel2);border-radius:999px;padding:8px 16px;font-size:13px;white-space:nowrap}
-.aiin{display:flex;gap:8px;padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
-.aiin textarea{min-height:44px;height:44px;border-radius:22px;padding:10px 16px;resize:none}
+.aiin{display:flex;gap:8px;align-items:center;padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+.aiin input{flex:1;min-width:0;height:44px;border-radius:22px;padding:0 16px}
+.aiin #aiMic{background:var(--panel2);color:var(--ink)}
+.aiin #aiMic.on{background:var(--red);color:#fff}
+.aihint{margin:auto 0 0;color:var(--mute);font-size:13px;line-height:1.6;text-align:center;padding:12px 8px}
+.aihint b{color:var(--ink)}
+.sh-b>.chat{margin-top:auto}
+.aimode{display:inline-flex;font-size:13px}
+.aimode button{min-height:36px;padding:4px 14px}
+@media(max-height:520px){.sh-h{padding:6px 8px 2px 16px}.sh-h::before{display:none}.sh-h .ib{width:40px;height:40px}.sh-b{padding:4px 12px 8px}.msg{padding:8px 12px;font-size:13px}.aiin{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}}
 .aiin .ib{background:var(--sky);color:#0f1424}
 .note{background:#1d3550;border-radius:14px;padding:12px 14px;font-size:13px;color:#cfe3f7}
 .note b{color:#fff}
@@ -496,7 +504,7 @@ function drawOv(){let h='';const e=sel&&EL(sel);
   const tiny=w<56||hh<56;[['nw',0,0],['n',.5,0],['ne',1,0],['e',1,.5],['se',1,1],['s',.5,1],['sw',0,1],['w',0,.5]].forEach(([d,a,b])=>{if((d==='n'||d==='s')&&(hh<90||w<90))return;if((d==='e'||d==='w')&&(w<90||hh<90))return;if(tiny&&d!=='se'&&d!=='nw')return;const o=10,dx=a===0?-o:a===1?o:0,dy=b===0?-o:b===1?o:0;h+=`<div class="hd" data-h="${d}" style="left:${x+w*a+dx}px;top:${y+hh*b+dy}px;--dx:${-dx}px;--dy:${-dy}px"></div>`});
   h+=`<div class="sz" style="left:${x+w/2}px;top:${y+hh+14}px">${Math.round(e.w)} × ${Math.round(e.h)}</div>`}
  guides.forEach(g=>{h+=g.v?`<div class="gd" style="left:${V.tx+g.p*V.s}px;top:0;bottom:0;width:1px"></div>`:`<div class="gd" style="top:${V.ty+g.p*V.s}px;left:0;right:0;height:1px"></div>`});
- ov.innerHTML=h;$('#selbar').hidden=!e;if(e)$('#selbar').style.left=avail().w/2+'px'}
+ ov.innerHTML=h;$('#selbar').hidden=!e||(innerHeight<520&&$('#sheet').classList.contains('open'));if(e)$('#selbar').style.left=avail().w/2+'px'}
 function select(id){sel=id;drawOv();if(SH.cur==='props')SH.fill()}
 
 /* snapping */
@@ -818,20 +826,19 @@ const CHIPS_L_SEL=['right 20','bigger 20%','color sky','center','to bottom edge'
 const CHIPS_L=['add button at bottom','add 4 circles','add heading "Shop" at top','add card','background dark','new screen "Shop"','select next','help'];
 const CHIPS_C=['Build a game lobby screen','Make a shop screen with 3 packs','Align everything to an 8 px grid','Critique the UX of this screen','Add a settings screen and link it'];
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-function fillAI(){$('#shT').textContent='Assistant';const L=AI.mode==='local';
- const intro=L?'Quick commands work offline. Select a block and type, or tap a suggestion. English and Russian both work. Type "help" for everything I understand.':'Claude sees the current screen and can place, move and link blocks. Describe the screen in words or pick a task below.';
- $('#shB').innerHTML=`${AI.claude?`<div class="seg" style="margin-bottom:12px"><button data-md="local" class="${L?'on':''}">Quick commands</button><button data-md="claude" class="${L?'':'on'}">Claude AI</button></div>`:''}<div class="chat" id="chat"><div class="msg a">${intro}</div>${AI.msgs.map(m=>`<div class="msg ${m.k}">${esc(m.t)}</div>`).join('')}</div>`;
- const chips=L?(sel&&EL(sel)?CHIPS_L_SEL:CHIPS_L):CHIPS_C;
- $('#shF').innerHTML=`<div class="chips" style="padding:6px 12px 0">${chips.map(c=>`<button>${esc(c)}</button>`).join('')}</div><form class="aiin" id="aiF">${SR&&L?'<button type="button" class="ib" id="aiMic" aria-label="Voice" style="background:var(--panel2);color:var(--ink)"><svg class="ico" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>':''}<textarea id="aiT" placeholder="${L?'e.g. move right 20, color red':'e.g. add 4 round buttons at the bottom'}" rows="1"></textarea><button class="ib" id="aiGo" aria-label="Send"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>`;
- $('#shB').querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{AI.mode=b.dataset.md;fillAI()});
- $('#shF').querySelector('.chips').onclick=ev=>{const b=ev.target.closest('button');if(b)ask2(b.textContent)};
+function aiChat(){const L=AI.mode==='local',c=$('#chat');if(!c)return;
+ c.innerHTML=AI.msgs.length?AI.msgs.map(m=>`<div class="msg ${m.k}">${esc(m.t)}</div>`).join(''):`<p class="aihint">${L?(sel&&EL(sel)?'Try: right 20 · bigger · color red · center':'Select a block, or try: add button at bottom')+'<br>Type <b>help</b> for all commands.':'Describe what to build or change on this screen.'}</p>`;
+ const b=$('#shB');b.scrollTop=b.scrollHeight;const g=$('#aiGo');if(g)g.innerHTML=AI.busy?'<svg class="ico" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg>':'<svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'}
+function fillAI(){const L=AI.mode==='local';
+ $('#shT').innerHTML=AI.claude?`<span class="seg aimode"><button data-md="local" class="${L?'on':''}">Commands</button><button data-md="claude" class="${L?'':'on'}">Claude</button></span>`:'Assistant';
+ $('#shB').innerHTML='<div class="chat" id="chat"></div>';
+ $('#shF').innerHTML=`<form class="aiin" id="aiF">${SR&&L?'<button type="button" class="ib" id="aiMic" aria-label="Voice"><svg class="ico" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>':''}<input id="aiT" type="text" autocomplete="off" enterkeyhint="send" placeholder="${L?'Type a command':'Ask Claude'}"><button class="ib" id="aiGo" aria-label="Send"></button></form>`;
+ $('#shT').querySelectorAll('[data-md]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();AI.mode=b.dataset.md;fillAI()});
  $('#aiF').onsubmit=ev=>{ev.preventDefault();const t=$('#aiT').value.trim();if(t){$('#aiT').value='';ask2(t)}};
- $('#aiT').onkeydown=ev=>{if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();$('#aiF').requestSubmit()}};
- const mic=$('#aiMic');if(mic)mic.onclick=()=>{try{const r=new SR();r.lang=(navigator.language||'').startsWith('ru')?'ru-RU':'en-US';r.interimResults=false;mic.classList.add('on');r.onresult=ev=>{const t=ev.results[0][0].transcript;ask2(t)};r.onend=()=>mic.classList.remove('on');r.onerror=()=>{mic.classList.remove('on');toast('Voice input unavailable')};r.start()}catch(_){toast('Voice input unavailable')}};
- if(AI.busy)$('#aiGo').innerHTML='<svg class="ico" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg>';
- const c=$('#shB');c.scrollTop=c.scrollHeight}
-function ask2(t){if(AI.mode==='claude'&&AI.claude)return sendAI(t);AI.msgs.push({k:'u',t});AI.msgs.push({k:'a',t:runLocal(t)});if(SH.cur==='ai')fillAI()}
-function pushMsg(k,t){AI.msgs.push({k,t});if(SH.cur==='ai')fillAI()}
+ const mic=$('#aiMic');if(mic)mic.onclick=()=>{try{const r=new SR();r.lang=(navigator.language||'').startsWith('ru')?'ru-RU':'en-US';r.interimResults=false;mic.classList.add('on');r.onresult=ev=>ask2(ev.results[0][0].transcript);r.onend=()=>mic.classList.remove('on');r.onerror=()=>{mic.classList.remove('on');toast('Voice input unavailable')};r.start()}catch(_){toast('Voice input unavailable')}};
+ aiChat()}
+function ask2(t){if(AI.mode==='claude'&&AI.claude)return sendAI(t);AI.msgs.push({k:'u',t});AI.msgs.push({k:'a',t:runLocal(t)});if(AI.msgs.length>60)AI.msgs.splice(0,2);if(SH.cur==='ai')aiChat()}
+function pushMsg(k,t){AI.msgs.push({k,t});if(SH.cur==='ai')aiChat()}
 const KEYS=['shape','x','y','w','h','fill','r','op','text','fs','fw','tc','al','icon','link','name'];
 function clean(o){const r={};KEYS.forEach(k=>{if(o[k]!==undefined)r[k]=o[k]});['x','y','w','h','r','fs','fw','op'].forEach(k=>{if(r[k]!==undefined)r[k]=+r[k]||0});if(r.shape&&!SHAPES[r.shape])r.shape='rect';if(r.icon&&!IC[r.icon])r.icon='';if(r.link&&!P.screens.some(s=>s.id===r.link))r.link='';return r}
 function stateJSON(){return JSON.stringify({screen:{id:SC().id,name:SC().name,bg:SC().bg},screens:P.screens.map(s=>({id:s.id,name:s.name})),elements:SC().els.map(e=>{const o={};KEYS.forEach(k=>{if(e[k]!==''&&e[k]!==undefined&&!(k==='op'&&e[k]===1)&&!(k==='r'&&!e[k]))o[k]=e[k]});o.id=e.id;return o})})}
@@ -858,9 +865,9 @@ Work: call get_state only if unsure; batch elements in one add_elements call; to
 Reply in English in 1-3 short sentences saying what you did. No filler.`;
  const msgs=[...hist,{role:'user',content:`${sys}\n\nCURRENT STATE:\n${stateJSON()}\n\nREQUEST: ${text}`}];
  snap();AI.busy=new AbortController();const before=JSON.stringify(P.screens);pushMsg('t','Thinking…');const idx=AI.msgs.length-1;
- try{const r=await sample(msgs,{signal:AI.busy.signal,tools:TOOLS,modelTier:'default',cache:false,onText:({text})=>{AI.msgs[idx]={k:'a',t:text};if(SH.cur==='ai')fillAI()}});AI.msgs[idx]={k:'a',t:r.text||'Done.'}}
+ try{const r=await sample(msgs,{signal:AI.busy.signal,tools:TOOLS,modelTier:'default',cache:false,onText:({text})=>{AI.msgs[idx]={k:'a',t:text};if(SH.cur==='ai')aiChat()}});AI.msgs[idx]={k:'a',t:r.text||'Done.'}}
  catch(e){AI.msgs[idx]={k:'a',t:e&&e.code==='rate_limited'?'Too many requests, wait a minute.':e&&e.code==='not_granted'?'AI access is not allowed for this page.':e&&e.name==='AbortError'?'Stopped.':'Failed: '+(e&&e.message||'error')}}
- AI.busy=null;if(JSON.stringify(P.screens)===before)undo.pop();updUR();render();saveSoon();if(SH.cur==='ai')fillAI()}
+ AI.busy=null;if(JSON.stringify(P.screens)===before)undo.pop();updUR();render();saveSoon();if(SH.cur==='ai')aiChat()}
 
 /* ---------- player ---------- */
 let PI=0;
